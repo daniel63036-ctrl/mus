@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Mus - Probabilidades</title>
+  <meta name="description"
+    content="Calculador de probabilidades de Mus 2v2 para 8 Reyes y 8 Ases con impacto de posición en mesa.">
+  <meta name="theme-color" content="#0b231a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mus 8R/8A">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css?v=29">
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- HEADER COMPACTO -->
+    <header class="app-header">
+      <div class="logo-area">
+        <img src="icon.svg" alt="Mus Icon" class="logo-icon">
+        <div class="logo-title">
+          <h1>MUS</h1>
+          <p>PROBABILIDADES</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnRandom" class="btn-icon" title="Mano Aleatoria">🎲</button>
+        <button id="btnClear" class="btn-icon" title="Limpiar Mano">🗑️</button>
+        <button id="btnHelp" class="btn-icon" title="Ayuda y Estadísticas">ℹ️</button>
+      </div>
+    </header>
+
+    <!-- SELECTOR DE POSICION EN MESA COMPACTO -->
+    <section class="position-bar-section">
+      <div class="position-bar">
+        <button class="seat-btn active" data-pos="1" title="Mano: Gana todos los empates">
+          <span class="seat-icon">👑</span>
+          <span class="seat-name">Mano</span>
+        </button>
+        <button class="seat-btn" data-pos="2" title="P2: 2º turno">
+          <span class="seat-icon">⚔️</span>
+          <span class="seat-name">P2</span>
+        </button>
+        <button class="seat-btn" data-pos="3" title="Compañero: 3º turno">
+          <span class="seat-icon">🤝</span>
+          <span class="seat-name">P3</span>
+        </button>
+        <button class="seat-btn" data-pos="4" title="Postre: Pierde todos los empates">
+          <span class="seat-icon">⏳</span>
+          <span class="seat-name">Postre</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- BANDEJA DE 4 CARTAS (TRAY) -->
+    <section class="cards-tray-section">
+      <div class="tray-header">
+        <span class="tray-title">Tus 4 Cartas</span>
+        <span id="trayHint" class="tray-hint">Toca una carta para quitarla</span>
+        <span id="trayCount" class="tray-count">0/4</span>
+      </div>
+
+      <div class="cards-tray">
+        <div class="card-slot" data-index="0"></div>
+        <div class="card-slot" data-index="1"></div>
+        <div class="card-slot" data-index="2"></div>
+        <div class="card-slot" data-index="3"></div>
+      </div>
+
+      <!-- Resumen compacto de jugada (solo visible con 4 cartas) -->
+      <div id="handBadgesRow" class="hand-badges-row" style="display: none;">
+        <div class="hand-badge">
+          <span class="hand-badge-label">Pares:</span>
+          <span id="badgePares" class="hand-badge-val">-</span>
+        </div>
+        <div class="hand-badge">
+          <span class="hand-badge-label">Juego:</span>
+          <span id="badgeJuego" class="hand-badge-val">-</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECLADO DE CARTAS (Solo visible si hay menos de 4 cartas) -->
+    <section id="keypadSection" class="keypad-section">
+      <div class="keypad-prompt">
+        <span id="keypadPromptText">Selecciona 4 cartas para tu mano</span>
+      </div>
+      <div class="keypad-grid">
+        <button class="card-btn" data-rank="8">
+          <span class="card-btn-sym rank-8">R</span>
+          <span class="card-btn-name">Rey (12/3)</span>
+          <span class="card-btn-badge">8 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="7">
+          <span class="card-btn-sym rank-7">C</span>
+          <span class="card-btn-name">Caballo</span>
+          <span class="card-btn-badge">4 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="6">
+          <span class="card-btn-sym rank-6">S</span>
+          <span class="card-btn-name">Sota</span>
+          <span class="card-btn-badge">4 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="5">
+          <span class="card-btn-sym rank-num">7</span>
+          <span class="card-btn-name">Siete</span>
+          <span class="card-btn-badge">4 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="4">
+          <span class="card-btn-sym rank-num">6</span>
+          <span class="card-btn-name">Seis</span>
+          <span class="card-btn-badge">4 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="3">
+          <span class="card-btn-sym rank-num">5</span>
+          <span class="card-btn-name">Cinco</span>
+          <span class="card-btn-badge">4 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="2">
+          <span class="card-btn-sym rank-num">4</span>
+          <span class="card-btn-name">Cuatro</span>
+          <span class="card-btn-badge">4 disp.</span>
+        </button>
+        <button class="card-btn" data-rank="1">
+          <span class="card-btn-sym rank-1">A</span>
+          <span class="card-btn-name">As (1/2)</span>
+          <span class="card-btn-badge">8 disp.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL DE RESULTADOS (Solo visible con 4 cartas) -->
+    <section id="resultsSection" class="results-section" style="display: none;">
+      <!-- Pestañas Principales (3 tabs limpias) -->
+      <div class="tabs-nav">
+        <button class="tab-btn active" data-tab="lances">📊 Probabilidades</button>
+        <button class="tab-btn" data-tab="discard">🧠 Descarte & Mus</button>
+        <button class="tab-btn" data-tab="matrix">⚖️ Mano vs Postre</button>
+      </div>
+
+      <!-- PESTAÑA 1: PROBABILIDADES DE LANCES -->
+      <div id="tab-lances" class="tab-content active">
+        <!-- Grande -->
+        <div class="lance-card">
+          <div class="lance-row">
+            <div class="lance-title-area">
+              <span class="lance-icon">🏆</span>
+              <span class="lance-title">Grande</span>
+            </div>
+            <div class="lance-bar-wrap">
+              <div class="progress-bar-container">
+                <div id="grandeBar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <span id="grandePct" class="lance-pct">0%</span>
+          </div>
+        </div>
+
+        <!-- Chica -->
+        <div class="lance-card">
+          <div class="lance-row">
+            <div class="lance-title-area">
+              <span class="lance-icon">👶</span>
+              <span class="lance-title">Chica</span>
+            </div>
+            <div class="lance-bar-wrap">
+              <div class="progress-bar-container">
+                <div id="chicaBar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <span id="chicaPct" class="lance-pct">0%</span>
+          </div>
+        </div>
+
+        <!-- Pares -->
+        <div class="lance-card">
+          <div class="lance-row">
+            <div class="lance-title-area">
+              <span class="lance-icon">👥</span>
+              <span class="lance-title">Pares</span>
+            </div>
+            <div class="lance-bar-wrap">
+              <div class="progress-bar-container">
+                <div id="paresBar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <span id="paresPct" class="lance-pct">0%</span>
+          </div>
+          <div class="lance-subinfo" id="paresSubinfo"></div>
+        </div>
+
+        <!-- Juego / Punto -->
+        <div class="lance-card">
+          <div class="lance-row">
+            <div class="lance-title-area">
+              <span class="lance-icon">🎯</span>
+              <span class="lance-title" id="juegoTitle">Juego</span>
+            </div>
+            <div class="lance-bar-wrap">
+              <div class="progress-bar-container">
+                <div id="juegoBar" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+            <span id="juegoPct" class="lance-pct">0%</span>
+          </div>
+          <div class="lance-subinfo" id="juegoSubinfo"></div>
+        </div>
+
+        <!-- Botón para modificar cartas -->
+        <button id="btnEditCards" class="btn-edit-hand">✏️ Cambiar / Añadir Cartas</button>
+      </div>
+
+      <!-- PESTAÑA 2: ASISTENTE DE DESCARTE Y POST-MUS -->
+      <div id="tab-discard" class="tab-content">
+        <!-- Tarjeta de Semáforo de Mus con Comparador de EV -->
+        <div class="discard-advice-card">
+          <div class="advice-badge-row">
+            <span id="musActionBadge" class="advice-action-badge action-pedir">🟢 PEDIR MUS</span>
+            <span id="musActionTitle" class="advice-title">Mano mejorable</span>
+          </div>
+          <p id="musActionReason" class="advice-reason">Analizando mano...</p>
+
+          <!-- Comparador de Valor Esperado (EV) -->
+          <div class="ev-comparison-bar">
+            <div class="ev-stat-box">
+              <span class="ev-stat-label">⚔️ Jugar Ya</span>
+              <span id="evCortarVal" class="ev-stat-val">67.6%</span>
+            </div>
+            <div class="ev-stat-box">
+              <span class="ev-stat-label">🔄 Dar Mus</span>
+              <span id="evPostVal" class="ev-stat-val">77.4%</span>
+            </div>
+            <div class="ev-stat-box highlight">
+              <span class="ev-stat-label">📊 Balance</span>
+              <span id="evDiffVal" class="ev-stat-val text-green">+9.8%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Descarte Óptimo -->
+        <div class="optimal-discard-card">
+          <div class="section-label">🎯 Descarte Óptimo Recomendado</div>
+          <div class="optimal-cards-row">
+            <div class="optimal-col">
+              <span class="opt-label">Conservar:</span>
+              <span id="optKeepCards" class="opt-cards-val">[ R R ]</span>
+            </div>
+            <div class="optimal-col">
+              <span class="opt-label">Tirar (Robar <span id="optDrawCount">2</span>):</span>
+              <span id="optDiscardCards" class="opt-cards-val discard-red">[ 5 4 ]</span>
+            </div>
+          </div>
+          <div class="post-mus-odds-grid">
+            <div class="odd-box">
+              <span class="odd-label">31 al Juego</span>
+              <span id="odd31" class="odd-val">21.6%</span>
+            </div>
+            <div class="odd-box">
+              <span class="odd-label">Dúplex</span>
+              <span id="oddDuplex" class="odd-val">11.6%</span>
+            </div>
+            <div class="odd-box">
+              <span class="odd-label">Medias</span>
+              <span id="oddMedias" class="odd-val">28.6%</span>
+            </div>
+            <div class="odd-box">
+              <span class="odd-label">Algún Juego</span>
+              <span id="oddJuego" class="odd-val">30.5%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alternativas de Descarte -->
+        <div class="lance-card">
+          <div class="section-label">📋 Otras opciones de descarte</div>
+          <div id="discardsTableBody" class="discards-mini-table"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: MATRIZ DE POSICIÓN -->
+      <div id="tab-matrix" class="tab-content">
+        <div class="matrix-card">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>Lance</th>
+                <th>👑 Mano</th>
+                <th>⚔️ P2</th>
+                <th>🤝 P3</th>
+                <th>⏳ Postre</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTbody"></tbody>
+          </table>
+          <div id="matrixNote" class="lance-subinfo" style="margin-top: 6px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL DE AYUDA Y ESTADÍSTICAS GLOBALES -->
+    <div id="helpModal" class="modal-overlay" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title">ℹ️ Ayuda y Estadísticas</div>
+          <button id="btnCloseHelp" class="btn-close-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Comparativa Tú vs Toda la Mesa -->
+          <div class="modal-section">
+            <div class="modal-sec-title">📊 Estadisticas Generales</div>
+            <table class="stats-comp-table">
+              <thead>
+                <tr>
+                  <th>Jugada</th>
+                  <th>Tu mano</th>
+                  <th>En la Mesa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>🎯&nbsp; <b>La 31</b></td>
+                  <td class="col-center">9.2%</td>
+                  <td class="col-center text-green"><b>32.4%</b></td>
+                </tr>
+                <tr>
+                  <td>⚔️&nbsp; <b>Choque de 31s (≥2)</b></td>
+                  <td class="col-center">—</td>
+                  <td class="col-center text-gold"><b>4.2%</b></td>
+                </tr>
+                <tr>
+                  <td>🏆&nbsp; <b>Hay JUEGO (≥31)</b></td>
+                  <td class="col-center">26.8%</td>
+                  <td class="col-center text-green"><b>75.2%</b></td>
+                </tr>
+                <tr>
+                  <td>🎲&nbsp; <b>Se juega a PUNTO</b></td>
+                  <td class="col-center">73.2%</td>
+                  <td class="col-center text-muted"><b>24.8%</b></td>
+                </tr>
+                <tr>
+                  <td>👑&nbsp; <b>Hay Dúplex</b></td>
+                  <td class="col-center">3.8%</td>
+                  <td class="col-center text-gold"><b>14.4%</b></td>
+                </tr>
+                <tr>
+                  <td>3️⃣&nbsp; <b>Hay Medias</b></td>
+                  <td class="col-center">4.9%</td>
+                  <td class="col-center"><b>18.2%</b></td>
+                </tr>
+                <tr>
+                  <td>👥&nbsp; <b>Hay Pares</b></td>
+                  <td class="col-center">47.9%</td>
+                  <td class="col-center text-green"><b>96.6%</b></td>
+                </tr>
+                <tr>
+                  <td>🚫&nbsp; <b>No hay pares</b></td>
+                  <td class="col-center">43.4%</td>
+                  <td class="col-center text-muted"><b>3.4%</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Reglas Básicas 8R / 8A -->
+          <div class="modal-section">
+            <div class="modal-sec-title">📜 Reglas</div>
+            <ul class="modal-list">
+              <li><b>8 Reyes y 8 Ases:</b> Los 3 valen como Reyes (10 pts) y los 2 como Ases (1 pt).</li>
+              <li><b>Orden de Juego:</b> 31 > 32 > 40 > 37 > 36 > 35 > 34 > 33. Sin la Real.</li>
+              <li><b>Desempates:</b> En caso de empate gana el jugador más cercano a la <b>mano</b>.</li>
+              <li><b>Mus Negro:</b> El asistente contempla un <b>5%</b> de riesgo de engaño por rival.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/cards.js?v=29"></script>
+  <script src="js/evaluator.js?v=29"></script>
+  <script src="js/mus_data.js?v=29"></script>
+  <script src="js/discard.js?v=29"></script>
+  <script src="js/engine.js?v=29"></script>
+  <script src="js/app.js?v=29"></script>
+</body>
+
+</html>

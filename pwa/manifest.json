@@ -1,0 +1,18 @@
+{
+  "name": "Probabilidades de Mus - 8 Reyes y 8 Ases",
+  "short_name": "Mus 8R/8A",
+  "description": "Calculador de probabilidades de Mus 2v2 para 8 Reyes y 8 Ases con impacto de posición en mesa.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b231a",
+  "theme_color": "#0b231a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
